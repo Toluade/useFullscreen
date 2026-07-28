@@ -2,64 +2,70 @@
 
 [![NPM](https://img.shields.io/npm/v/@toluade/use-fullscreen.svg)](https://www.npmjs.com/package/@toluade/use-fullscreen)
 
-A React hook that allows toggling between fullscreen mode and normal mode in a web application. The useFullscreen hook returns an object containing the following:
+A React hook that allows toggling between fullscreen mode and normal mode in a web application. The `useFullScreen` hook returns an object containing the following:
 
-- toggleFullscreen
-- exitFullscreen
-- isFullscreen
+- `toggleFullScreen`
+- `exitFullscreen`
+- `isFullScreen`
+
+Works with React 18 and 19. TypeScript types are included.
 
 > _Note: When screen lock is supported, the screen stays awake when in fullscreen mode._
-
-### Props
-
-- `containerId: string`
-  - This is the `id` of the element you want to set as fullscreen. Please note that the `containerId` is required.
-
-## toggleFullscreen
-
-```js
-const { toggleFullscreen } = useFullscreen(containerId);
-```
-
-- `toggleFullscreen(e: MouseEvent | null) => void`
-  - This function toggles the element whose `id` is passed to the `useFullscreen` hook between fullscreen mode and normal mode.
-
-## exitFullscreen
-
-```js
-const { exitFullscreen } = useFullscreen(containerId);
-```
-
-- `exitFullscreen() => void`
-  - This function exits fullscreen mode.
-
-## isFullscreen
-
-```js
-const { isFullscreen } = useFullscreen(containerId);
-```
-
-- `isFullscreen: boolean`
-  - Returns `true` when in fullscreen mode and `false` when in normal mode
 
 ## Install
 
 npm
 
-```sh npm
+```sh
 npm i @toluade/use-fullscreen --save
 ```
 
 yarn
 
-```sh yarn
+```sh
 yarn add @toluade/use-fullscreen
 ```
 
-## Example Usage
+`react` is a peer dependency, so the hook uses whichever version your app already has.
+
+## Props
+
+| Prop        | Description                                                | Type   |
+| ----------- | ---------------------------------------------------------- | ------ |
+| containerId | The `id` of the element to be set to fullscreen. Required. | string |
+
+## toggleFullScreen
 
 ```js
-import useFullScreen from "use-fullscreen";
+const { toggleFullScreen } = useFullScreen(containerId);
+```
+
+- `toggleFullScreen(e?: MouseEvent | null) => void`
+  - This function toggles the element whose `id` is passed to the `useFullScreen` hook between fullscreen mode and normal mode. When an event is passed, its propagation is stopped.
+
+## exitFullscreen
+
+```js
+const { exitFullscreen } = useFullScreen(containerId);
+```
+
+- `exitFullscreen() => void`
+  - This function exits fullscreen mode.
+
+## isFullScreen
+
+```js
+const { isFullScreen } = useFullScreen(containerId);
+```
+
+- `isFullScreen: boolean`
+  - Returns `true` when in fullscreen mode and `false` when in normal mode.
+  - This tracks the browser's actual fullscreen state, so it also updates when the user leaves fullscreen without your UI — by pressing <kbd>Esc</kbd>, for example.
+
+## Example Usage
+
+```jsx
+import useFullScreen from "@toluade/use-fullscreen";
 
 const containerId = "container";
 
@@ -77,28 +83,31 @@ function App() {
 }
 ```
 
-```js
-import useFullScreen from "use-fullscreen";
+```jsx
+import useFullScreen from "@toluade/use-fullscreen";
 
 const containerId = "container";
 
 function App() {
-  const { toggleFullScreen, isFullScreen, exitFullscreen } =
-    useFullScreen(containerId);
+  const { toggleFullScreen, isFullScreen } = useFullScreen(containerId);
 
   return (
-    <div id={containerId} onDoubleClick={(e) => toggleFullscreen(e)}>
-      <p>{isFullscreen ? "Fullscreen Mode" : "Normal mode"}</p>
+    <div id={containerId} onDoubleClick={(e) => toggleFullScreen(e)}>
+      <p>{isFullScreen ? "Fullscreen Mode" : "Normal mode"}</p>
     </div>
   );
 }
 ```
 
-### Props
+## Troubleshooting
 
-| Prop        | Description                                    | Type   |
-| ----------- | ---------------------------------------------- | ------ |
-| containerId | The id of the element to be set to fullscreen. | string |
+**Nothing happens when I call `toggleFullScreen`.**
+
+Browsers only grant fullscreen from a user gesture, so call it from an event handler such as `onClick` or `onDoubleClick` — not from an effect or a timeout.
+
+**`isFullScreen` stays `false`.**
+
+Check that an element with the `containerId` you passed is actually in the document when the hook runs. If no element matches, the request is skipped silently.
 
 ## License
 
