@@ -1,6 +1,6 @@
 {
   "name": "@toluade/use-fullscreen",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A custom React hook for fullscreen mode, with screen wake lock support.",
   "repository": {
     "type": "git",
