@@ -217,6 +217,75 @@ describe("useFullscreen", () => {
     expect(result.current.isFullscreen).toBe(false);
   });
 
+  describe("a refused request", () => {
+    it("does not throw when Permissions Policy blocks the request", () => {
+      // What an iframe without allow="fullscreen" does, e.g. a CodeSandbox
+      // preview pane: requestFullscreen throws synchronously.
+      requestFullscreen.mockImplementation(() => {
+        throw new TypeError("Disallowed by permissions policy");
+      });
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+
+      expect(() => act(() => result.current.toggleFullscreen())).not.toThrow();
+      expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not leave an unhandled rejection when the request is refused", async () => {
+      // No user gesture, or the element was detached: the returned promise
+      // rejects. Observe it directly rather than relying on the runner to
+      // notice, and give Node a couple of macrotask turns to report one — a
+      // single microtask tick fires too early to catch this.
+      const unhandled: unknown[] = [];
+      const onUnhandled = (reason: unknown) => unhandled.push(reason);
+      process.on("unhandledRejection", onUnhandled);
+
+      // Deliberately a plain function rather than a vi.fn: vitest instruments a
+      // mock's return value to populate settledResults, and that instrumentation
+      // attaches its own handler — which would mask the very unhandled rejection
+      // this test exists to catch.
+      let calls = 0;
+      container.requestFullscreen = () => {
+        calls += 1;
+        return Promise.reject(new TypeError("gesture required"));
+      };
+
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+
+      act(() => result.current.toggleFullscreen());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      process.off("unhandledRejection", onUnhandled);
+
+      expect(calls).toBe(1);
+      expect(unhandled).toEqual([]);
+    });
+
+    it("does not throw when exiting fullscreen is blocked", () => {
+      exitFullscreen.mockImplementation(() => {
+        throw new TypeError("Disallowed by permissions policy");
+      });
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+      fireFullscreenChange(container);
+
+      expect(() => act(() => result.current.toggleFullscreen())).not.toThrow();
+      expect(exitFullscreen).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves isFullscreen false when the request is refused", () => {
+      requestFullscreen.mockImplementation(() => {
+        throw new TypeError("Disallowed by permissions policy");
+      });
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+
+      act(() => result.current.toggleFullscreen());
+
+      // State is driven by fullscreenchange, which never fires for a refusal,
+      // so the hook must not optimistically report success.
+      expect(result.current.isFullscreen).toBe(false);
+    });
+  });
+
   describe("deprecated pre-1.2.0 aliases", () => {
     it("exposes toggleFullScreen as the same function as toggleFullscreen", () => {
       const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
