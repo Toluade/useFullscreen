@@ -1,7 +1,7 @@
 {
   "name": "@toluade/use-fullscreen",
   "version": "1.0.6",
-  "description": "",
+  "description": "A custom React hook for fullscreen mode, with screen wake lock support.",
   "repository": {
     "type": "git",
     "url": "https://github.com/Toluade/useFullscreen.git"
@@ -9,8 +9,15 @@
   "homepage": "https://github.com/Toluade/useFullscreen#readme",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "build": "tsc"
   },
   "keywords": [
@@ -22,12 +29,19 @@
   ],
   "author": "Toluwalope Adeoye <toluade1512@gmail.com>",
   "license": "MIT",
-  "devDependencies": {
-    "@types/node": "^20.12.2",
-    "@types/react": "^18.2.73",
-    "typescript": "^5.4.3"
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
   },
-  "dependencies": {
-    "react": "^18.2.0"
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.4"
   }
 }
