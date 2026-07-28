@@ -1,16 +1,9 @@
 import { MouseEvent, useEffect, useRef, useState } from "react";
 
-/**
- * @author ToluAde
- *
- * A custom react hook for fullscreen mode. Returns an object.
- * @param {containerId} - The id of the element to be set to fullscreen
- * @returns {toggleFullScreen} - A function that toggles fullscreen mode. @param {event}
- * @returns {exitFullscreen} - A function that exits fullscreen mode
- * @returns {isFullScreen} - A boolean value. Returns true when in fullscreen mode or false if otherwise.
- *
- */
-
+// "fullscreen" is one word throughout this package, matching the Fullscreen API
+// spec. The `moz*` members below are the exception: they keep their capital S
+// because that is how Firefox actually named them before the API was
+// unprefixed, so they are not ours to normalise.
 declare global {
   interface Document {
     mozCancelFullScreen?: () => Promise<void>;
@@ -55,11 +48,51 @@ function getFullscreenElement(): Element | null {
   );
 }
 
-function useFullScreen(containerId: string) {
-  const [isFullScreen, setIsFullScreen] = useState(false);
+/**
+ * The value returned by {@link useFullscreen}.
+ *
+ * Declared explicitly rather than inferred so that the `@deprecated` tags below
+ * survive into the emitted declaration file and reach consumers' editors.
+ */
+export interface UseFullscreenResult {
+  /**
+   * Toggles the element named by `containerId` between fullscreen and normal
+   * mode. Pass the event to stop its propagation.
+   */
+  toggleFullscreen: (e?: MouseEvent | null) => void;
+
+  /** Exits fullscreen mode. */
+  exitFullscreen: () => void;
+
+  /** `true` while the document is in fullscreen mode. */
+  isFullscreen: boolean;
+
+  /**
+   * @deprecated Renamed to `toggleFullscreen` in 1.2.0, so that the whole
+   * package spells "fullscreen" as one word. This alias will be removed in
+   * 2.0.0.
+   */
+  toggleFullScreen: (e?: MouseEvent | null) => void;
+
+  /**
+   * @deprecated Renamed to `isFullscreen` in 1.2.0, so that the whole package
+   * spells "fullscreen" as one word. This alias will be removed in 2.0.0.
+   */
+  isFullScreen: boolean;
+}
+
+/**
+ * @author ToluAde
+ *
+ * A custom react hook for fullscreen mode.
+ *
+ * @param containerId - The id of the element to be set to fullscreen
+ */
+function useFullscreen(containerId: string): UseFullscreenResult {
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const screenLockRef = useRef<WakeLockSentinel | null>(null);
 
-  function enterFullScreen(element: HTMLElement) {
+  function enterFullscreen(element: HTMLElement) {
     if (element.requestFullscreen) {
       element.requestFullscreen();
     } else if (element.mozRequestFullScreen) {
@@ -83,21 +116,21 @@ function useFullScreen(containerId: string) {
     }
   };
 
-  const fullScreenMode = () => {
+  const fullscreenMode = () => {
     const container = document.getElementById(containerId);
     if (container !== null) {
-      enterFullScreen(container);
+      enterFullscreen(container);
     }
   };
 
-  const toggleFullScreen = (e: MouseEvent | null = null) => {
+  const toggleFullscreen = (e: MouseEvent | null = null) => {
     if (e !== null) {
       e.stopPropagation();
     }
-    if (isFullScreen) {
+    if (isFullscreen) {
       exitFullscreen();
     } else {
-      fullScreenMode();
+      fullscreenMode();
     }
   };
 
@@ -107,7 +140,7 @@ function useFullScreen(containerId: string) {
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullScreen(Boolean(getFullscreenElement()));
+      setIsFullscreen(Boolean(getFullscreenElement()));
     };
 
     FULLSCREEN_EVENTS.forEach((event) => {
@@ -159,12 +192,12 @@ function useFullScreen(containerId: string) {
       }
     }
 
-    if (isFullScreen) {
+    if (isFullscreen) {
       void requestScreenLock();
     } else {
       void releaseScreenLock();
     }
-  }, [isFullScreen]);
+  }, [isFullscreen]);
 
   useEffect(() => {
     // Never leave a wake lock held after the consumer unmounts.
@@ -176,10 +209,15 @@ function useFullScreen(containerId: string) {
   }, []);
 
   return {
-    toggleFullScreen,
-    isFullScreen,
+    toggleFullscreen,
     exitFullscreen,
+    isFullscreen,
+
+    // Pre-1.2.0 spellings. Deprecated on UseFullscreenResult above; kept so that
+    // existing code keeps working until 2.0.0 removes them.
+    toggleFullScreen: toggleFullscreen,
+    isFullScreen: isFullscreen,
   };
 }
 
-export default useFullScreen;
+export default useFullscreen;

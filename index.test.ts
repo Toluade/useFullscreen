@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import useFullScreen from "./index";
+import useFullscreen from "./index";
 
 const CONTAINER_ID = "fullscreen-container";
 
@@ -80,78 +80,78 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("useFullScreen", () => {
+describe("useFullscreen", () => {
   it("reports not fullscreen on mount", () => {
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
-    expect(result.current.isFullScreen).toBe(false);
+    expect(result.current.isFullscreen).toBe(false);
   });
 
   it("picks up a document that is already fullscreen when it mounts", () => {
     fullscreenElement = container;
 
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
-    expect(result.current.isFullScreen).toBe(true);
+    expect(result.current.isFullscreen).toBe(true);
   });
 
   it("requests fullscreen on the element matching containerId", () => {
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
-    act(() => result.current.toggleFullScreen());
+    act(() => result.current.toggleFullscreen());
 
     expect(requestFullscreen).toHaveBeenCalledTimes(1);
     expect(exitFullscreen).not.toHaveBeenCalled();
   });
 
   it("does nothing when no element matches containerId", () => {
-    const { result } = renderHook(() => useFullScreen("does-not-exist"));
+    const { result } = renderHook(() => useFullscreen("does-not-exist"));
 
-    expect(() => act(() => result.current.toggleFullScreen())).not.toThrow();
+    expect(() => act(() => result.current.toggleFullscreen())).not.toThrow();
     expect(requestFullscreen).not.toHaveBeenCalled();
   });
 
   it("exits fullscreen when toggled while already fullscreen", () => {
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
     fireFullscreenChange(container);
-    expect(result.current.isFullScreen).toBe(true);
+    expect(result.current.isFullscreen).toBe(true);
 
-    act(() => result.current.toggleFullScreen());
+    act(() => result.current.toggleFullscreen());
 
     expect(exitFullscreen).toHaveBeenCalledTimes(1);
     expect(requestFullscreen).not.toHaveBeenCalled();
   });
 
   it("stops propagation when handed an event", () => {
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
     const stopPropagation = vi.fn();
 
     act(() =>
-      result.current.toggleFullScreen({
+      result.current.toggleFullscreen({
         stopPropagation,
-      } as unknown as Parameters<typeof result.current.toggleFullScreen>[0])
+      } as unknown as Parameters<typeof result.current.toggleFullscreen>[0])
     );
 
     expect(stopPropagation).toHaveBeenCalledTimes(1);
     expect(requestFullscreen).toHaveBeenCalledTimes(1);
   });
 
-  it("tracks isFullScreen from fullscreenchange rather than window size", () => {
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+  it("tracks isFullscreen from fullscreenchange rather than window size", () => {
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
     fireFullscreenChange(container);
-    expect(result.current.isFullScreen).toBe(true);
+    expect(result.current.isFullscreen).toBe(true);
 
     fireFullscreenChange(null);
-    expect(result.current.isFullScreen).toBe(false);
+    expect(result.current.isFullscreen).toBe(false);
   });
 
   it("keeps its state when the window resizes", () => {
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
     fireFullscreenChange(container);
-    expect(result.current.isFullScreen).toBe(true);
+    expect(result.current.isFullscreen).toBe(true);
 
     // State is read from the fullscreen element, not from window dimensions, so
     // a resize must not disturb it. Comparing innerHeight to screen.height would
@@ -161,7 +161,7 @@ describe("useFullScreen", () => {
       window.dispatchEvent(new Event("resize"));
     });
 
-    expect(result.current.isFullScreen).toBe(true);
+    expect(result.current.isFullscreen).toBe(true);
   });
 
   it("falls back to webkitRequestFullscreen when the standard method is absent", () => {
@@ -169,8 +169,8 @@ describe("useFullScreen", () => {
     delete (container as Partial<HTMLElement>).requestFullscreen;
     container.webkitRequestFullscreen = webkitRequestFullscreen;
 
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
-    act(() => result.current.toggleFullScreen());
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+    act(() => result.current.toggleFullscreen());
 
     expect(webkitRequestFullscreen).toHaveBeenCalledTimes(1);
   });
@@ -180,9 +180,9 @@ describe("useFullScreen", () => {
     delete (document as Partial<Document>).exitFullscreen;
     document.webkitExitFullscreen = webkitExitFullscreen;
 
-    const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
     fireFullscreenChange(container);
-    act(() => result.current.toggleFullScreen());
+    act(() => result.current.toggleFullscreen());
 
     expect(webkitExitFullscreen).toHaveBeenCalledTimes(1);
     delete (document as Partial<Document>).webkitExitFullscreen;
@@ -192,7 +192,7 @@ describe("useFullScreen", () => {
     const addEventListener = vi.spyOn(document, "addEventListener");
     const removeEventListener = vi.spyOn(document, "removeEventListener");
 
-    const { unmount } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { unmount } = renderHook(() => useFullscreen(CONTAINER_ID));
     unmount();
 
     const isFullscreenEvent = (call: unknown[]) =>
@@ -209,17 +209,46 @@ describe("useFullScreen", () => {
   });
 
   it("does not update state after unmount", () => {
-    const { result, unmount } = renderHook(() => useFullScreen(CONTAINER_ID));
+    const { result, unmount } = renderHook(() => useFullscreen(CONTAINER_ID));
     unmount();
 
     fireFullscreenChange(container);
 
-    expect(result.current.isFullScreen).toBe(false);
+    expect(result.current.isFullscreen).toBe(false);
+  });
+
+  describe("deprecated pre-1.2.0 aliases", () => {
+    it("exposes toggleFullScreen as the same function as toggleFullscreen", () => {
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+
+      expect(result.current.toggleFullScreen).toBe(
+        result.current.toggleFullscreen
+      );
+    });
+
+    it("keeps toggleFullScreen working", () => {
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+
+      act(() => result.current.toggleFullScreen());
+
+      expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps isFullScreen in step with isFullscreen", () => {
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
+
+      expect(result.current.isFullScreen).toBe(false);
+
+      fireFullscreenChange(container);
+
+      expect(result.current.isFullScreen).toBe(true);
+      expect(result.current.isFullScreen).toBe(result.current.isFullscreen);
+    });
   });
 
   describe("screen wake lock", () => {
     it("acquires a lock when entering fullscreen", async () => {
-      renderHook(() => useFullScreen(CONTAINER_ID));
+      renderHook(() => useFullscreen(CONTAINER_ID));
 
       fireFullscreenChange(container);
 
@@ -228,7 +257,7 @@ describe("useFullScreen", () => {
     });
 
     it("releases the lock it acquired, without requesting another", async () => {
-      renderHook(() => useFullScreen(CONTAINER_ID));
+      renderHook(() => useFullscreen(CONTAINER_ID));
 
       fireFullscreenChange(container);
       await waitFor(() => expect(sentinels).toHaveLength(1));
@@ -243,7 +272,7 @@ describe("useFullScreen", () => {
     });
 
     it("releases the lock on unmount", async () => {
-      const { unmount } = renderHook(() => useFullScreen(CONTAINER_ID));
+      const { unmount } = renderHook(() => useFullscreen(CONTAINER_ID));
 
       fireFullscreenChange(container);
       await waitFor(() => expect(sentinels).toHaveLength(1));
@@ -255,21 +284,21 @@ describe("useFullScreen", () => {
 
     it("does not throw when the browser refuses the lock", async () => {
       wakeLockRequest.mockRejectedValue(new Error("refused"));
-      const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
       fireFullscreenChange(container);
 
       await waitFor(() => expect(wakeLockRequest).toHaveBeenCalledTimes(1));
-      expect(result.current.isFullScreen).toBe(true);
+      expect(result.current.isFullscreen).toBe(true);
     });
 
     it("skips the lock when the API is unavailable", async () => {
       delete (navigator as Partial<Navigator>).wakeLock;
-      const { result } = renderHook(() => useFullScreen(CONTAINER_ID));
+      const { result } = renderHook(() => useFullscreen(CONTAINER_ID));
 
       fireFullscreenChange(container);
 
-      expect(result.current.isFullScreen).toBe(true);
+      expect(result.current.isFullscreen).toBe(true);
       expect(wakeLockRequest).not.toHaveBeenCalled();
     });
   });
