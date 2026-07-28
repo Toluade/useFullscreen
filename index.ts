@@ -1,11 +1,9 @@
 import { MouseEvent, useEffect, useRef, useState } from "react";
 
-/**
- * "fullscreen" is one word throughout this package, matching the Fullscreen API
- * spec. The `moz*` members below are the exception: they keep their capital S
- * because that is how Firefox actually named them before the API was
- * unprefixed, so they are not ours to normalise.
- */
+// "fullscreen" is one word throughout this package, matching the Fullscreen API
+// spec. The `moz*` members below are the exception: they keep their capital S
+// because that is how Firefox actually named them before the API was
+// unprefixed, so they are not ours to normalise.
 declare global {
   interface Document {
     mozCancelFullScreen?: () => Promise<void>;

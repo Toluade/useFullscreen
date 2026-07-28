@@ -8,7 +8,11 @@ A React hook that allows toggling between fullscreen mode and normal mode in a w
 - `exitFullscreen`
 - `isFullscreen`
 
-Works with React 18 and 19. TypeScript types are included.
+Works with React 18 and 19. TypeScript types are included, and the return type is exported as `UseFullscreenResult` if you need to annotate it directly:
+
+```ts
+import useFullscreen, { type UseFullscreenResult } from "@toluade/use-fullscreen";
+```
 
 > _Note: When screen lock is supported, the screen stays awake when in fullscreen mode._
 
@@ -32,11 +36,11 @@ yarn add @toluade/use-fullscreen
 
 Two returned values were renamed so that the whole package spells "fullscreen" as one word, matching the [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API) it wraps:
 
-| Old                | New                | Status                          |
-| ------------------ | ------------------ | ------------------------------- |
+| Old                | New                | Status                           |
+| ------------------ | ------------------ | -------------------------------- |
 | `toggleFullScreen` | `toggleFullscreen` | old name deprecated, still works |
 | `isFullScreen`     | `isFullscreen`     | old name deprecated, still works |
-| `exitFullscreen`   | `exitFullscreen`   | unchanged                       |
+| `exitFullscreen`   | `exitFullscreen`   | unchanged                        |
 
 **Nothing breaks in 1.2.0.** The old names are still returned and still work; they are marked `@deprecated`, so TypeScript and most editors will strike them through and point you at the replacement. They will be removed in 2.0.0.
 
