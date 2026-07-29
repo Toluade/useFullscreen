@@ -7,6 +7,16 @@ permissions:
   contents: read
   id-token: write
 
+# setup-node's registry-url writes an .npmrc containing
+# //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}. Publishing here uses OIDC
+# trusted publishing, so no such token exists — and yarn 1 aborts with "Failed
+# to replace env in config" on an undefined variable instead of substituting
+# empty. Defining it empty satisfies yarn; npm disregards the authToken line
+# once OIDC has supplied a short-lived token, which is why v1.1.0 and v1.2.0
+# published successfully while the variable was merely unexpanded.
+env:
+  NODE_AUTH_TOKEN: ""
+
 jobs:
   publish:
     runs-on: ubuntu-latest
