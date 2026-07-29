@@ -49,6 +49,31 @@ function getFullscreenElement(): Element | null {
 }
 
 /**
+ * Runs a fullscreen request or exit, absorbing a refusal.
+ *
+ * The browser can refuse in two different ways, and neither should reach the
+ * consumer's app: `requestFullscreen` throws *synchronously* when Permissions
+ * Policy blocks it — which is what happens inside an iframe that lacks
+ * `allow="fullscreen"`, such as a CodeSandbox preview pane — and returns a
+ * *rejecting promise* when the call is not tied to a user gesture or the element
+ * has since been detached. `exitFullscreen` can reject the same way.
+ *
+ * A refused request simply leaves the page as it is, which the hook already
+ * reports correctly: `isFullscreen` is driven by `fullscreenchange`, so it stays
+ * `false` when nothing happened.
+ */
+function attemptFullscreenChange(run: () => Promise<void> | void) {
+  try {
+    void Promise.resolve(run()).catch(() => {
+      // Refused asynchronously (no user gesture, detached element).
+    });
+  } catch {
+    // Refused synchronously (blocked by Permissions Policy) before a promise
+    // was ever created.
+  }
+}
+
+/**
  * The value returned by {@link useFullscreen}.
  *
  * Declared explicitly rather than inferred so that the `@deprecated` tags below
@@ -93,26 +118,26 @@ function useFullscreen(containerId: string): UseFullscreenResult {
   const screenLockRef = useRef<WakeLockSentinel | null>(null);
 
   function enterFullscreen(element: HTMLElement) {
-    if (element.requestFullscreen) {
-      element.requestFullscreen();
-    } else if (element.mozRequestFullScreen) {
-      element.mozRequestFullScreen(); // Firefox
-    } else if (element.webkitRequestFullscreen) {
-      element.webkitRequestFullscreen(); // Safari
-    } else if (element.msRequestFullscreen) {
-      element.msRequestFullscreen(); // IE/Edge
+    const request =
+      element.requestFullscreen ??
+      element.mozRequestFullScreen ?? // Firefox
+      element.webkitRequestFullscreen ?? // Safari
+      element.msRequestFullscreen; // IE/Edge
+
+    if (request) {
+      attemptFullscreenChange(() => request.call(element));
     }
   }
 
   const exitFullscreen = () => {
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    } else if (document.mozCancelFullScreen) {
-      document.mozCancelFullScreen();
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
-    } else if (document.msExitFullscreen) {
-      document.msExitFullscreen();
+    const exit =
+      document.exitFullscreen ??
+      document.mozCancelFullScreen ??
+      document.webkitExitFullscreen ??
+      document.msExitFullscreen;
+
+    if (exit) {
+      attemptFullscreenChange(() => exit.call(document));
     }
   };
 

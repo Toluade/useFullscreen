@@ -128,6 +128,10 @@ function App() {
 
 Browsers only grant fullscreen from a user gesture, so call it from an event handler such as `onClick` or `onDoubleClick` — not from an effect or a timeout.
 
+**Nothing happens inside an iframe.**
+
+Permissions Policy blocks fullscreen in an iframe unless the parent sets `allow="fullscreen"`. This is why embedded sandbox previews — CodeSandbox, StackBlitz and similar — refuse the request; open the preview in its own tab to test. The hook absorbs the refusal instead of throwing, so `isFullscreen` just stays `false`.
+
 **`isFullscreen` stays `false`.**
 
 Check that an element with the `containerId` you passed is actually in the document when the hook runs. If no element matches, the request is skipped silently.
